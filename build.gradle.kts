@@ -24,4 +24,6 @@ kotlin {
 }
 
 formver {
+    checkUniqueness(true)
+    checkLocality(true)
 }
