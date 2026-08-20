@@ -1,5 +1,7 @@
 package jesyspa
 
+import jesyspa.mutablespine.mutableSpineDemo
+import jesyspa.readonlyspine.readonlySpineDemo
 import org.jetbrains.kotlin.formver.plugin.AlwaysVerify
 import org.jetbrains.kotlin.formver.plugin.NeverConvert
 import kotlin.contracts.ExperimentalContracts
@@ -19,4 +21,8 @@ fun testContract(): Boolean {
 @NeverConvert
 fun main() {
     testContract()
+    println("-- mutable spine --")
+    mutableSpineDemo()
+    println("-- readonly spine --")
+    readonlySpineDemo()
 }
