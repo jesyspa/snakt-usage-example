@@ -1,7 +1,9 @@
 package jesyspa.readonlyspine
 
+import org.jetbrains.kotlin.formver.plugin.AlwaysVerify
 import org.jetbrains.kotlin.formver.plugin.Borrowed
 import org.jetbrains.kotlin.formver.plugin.Unique
+import org.jetbrains.kotlin.formver.plugin.postconditions
 
 // The same list with a spine that cannot be reassigned: `next` is a `val`, so
 // the chain is fixed once it is built and only the payload is mutable.
@@ -21,8 +23,17 @@ class RoNode(var value: Int, val next: @Unique RoNode?)
 
 // Traversals borrow the spine and give it back.
 
-fun length(list: @Borrowed RoNode?): Int =
-    if (list == null) 0 else 1 + length(list.next)
+// The one place where a Viper specification and the uniqueness annotations
+// currently compose: a postcondition that does not mention the borrowed
+// parameter. Naming `list` inside the block is rejected with an argument
+// locality mismatch, since a contract is checked in the global heap and a
+// borrowed reference is local, so `(list == null) implies (res == 0)` -- the
+// spec worth having -- cannot be stated here.
+@AlwaysVerify
+fun length(list: @Borrowed RoNode?): Int {
+    postconditions<Int> { res -> res >= 0 }
+    return if (list == null) 0 else 1 + length(list.next)
+}
 
 fun sum(list: @Borrowed RoNode?): Int =
     if (list == null) 0 else list.value + sum(list.next)

@@ -1,7 +1,9 @@
 package jesyspa.mutablespine
 
+import org.jetbrains.kotlin.formver.plugin.AlwaysVerify
 import org.jetbrains.kotlin.formver.plugin.Borrowed
 import org.jetbrains.kotlin.formver.plugin.Unique
+import org.jetbrains.kotlin.formver.plugin.postconditions
 
 // A singly-linked list whose spine is unique: every node is reachable through
 // exactly one `next`, so a holder of the head is the only route to the whole
@@ -19,8 +21,17 @@ class Node(var value: Int, var next: @Unique Node?)
 // Traversals take the list `@Borrowed`: they read it and hand it back, so the
 // caller keeps its handle on the list.
 
-fun length(list: @Borrowed Node?): Int =
-    if (list == null) 0 else 1 + length(list.next)
+// The one place where a Viper specification and the uniqueness annotations
+// currently compose: a postcondition that does not mention the borrowed
+// parameter. Naming `list` inside the block is rejected with an argument
+// locality mismatch, since a contract is checked in the global heap and a
+// borrowed reference is local, so `(list == null) implies (res == 0)` -- the
+// spec worth having -- cannot be stated here.
+@AlwaysVerify
+fun length(list: @Borrowed Node?): Int {
+    postconditions<Int> { res -> res >= 0 }
+    return if (list == null) 0 else 1 + length(list.next)
+}
 
 fun sum(list: @Borrowed Node?): Int =
     if (list == null) 0 else list.value + sum(list.next)
